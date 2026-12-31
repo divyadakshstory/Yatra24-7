@@ -1,10 +1,19 @@
+import { business } from "./rides.mjs";
+export const dynamic = "force-static";
 export default function sitemap() {
   return [
-    {
-      url: 'https://www.yatra24-7.com',
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-  ]
+    "",
+    "routes",
+    "services",
+    "about",
+    "contact",
+    "pricing",
+    "cancellation",
+    "terms-and-conditions",
+    "privacy-policy",
+    "delete-account",
+  ].map((path) => ({
+    url: business.site + "/" + path,
+    priority: path ? 0.6 : 1,
+  }));
 }
