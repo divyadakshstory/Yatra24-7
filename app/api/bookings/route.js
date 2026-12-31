@@ -3,13 +3,20 @@ import {
   bookingSettings,
   bookingFallback,
   bookingsReady,
+  storageProvider,
 } from "../../../server/release.mjs";
+import { connectTurso, tursoQuery } from "../../../server/turso.mjs";
 import { handleBooking } from "../../../server/bookings.mjs";
 import { readFileSync, mkdirSync } from "node:fs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 let local;
+let remote;
 async function query(sql, params) {
+  if (storageProvider(process.env) === "turso") {
+    remote ??= connectTurso(process.env);
+    return tursoQuery(remote, sql, params);
+  }
   const { CF_ACCOUNT_ID, CF_DATABASE_ID, CF_D1_TOKEN } = process.env;
   if (CF_ACCOUNT_ID && CF_DATABASE_ID && CF_D1_TOKEN) {
     const response = await fetch(

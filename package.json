@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node server/prepare-storage.mjs",
     "start": "next start",
     "test": "node --test tests/*.test.mjs"
   },
@@ -12,6 +12,7 @@
     "@block65/webcrypto-web-push": "2.0.0",
     "@fontsource-variable/noto-sans-devanagari": "6.0.0",
     "@fontsource-variable/plus-jakarta-sans": "6.0.1",
+    "@libsql/client": "0.18.0",
     "lucide-react": "1.96.0",
     "next": "16.5.3",
     "react": "19.3.1",

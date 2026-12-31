@@ -21,12 +21,12 @@ npm start
 
 ## Release from main
 
-The release branch is based directly on upstream commit 5643a7a. Use the existing Vercel project for www.yatra24-7.com. Do not change DNS or copy the private preview database. Leave WA_ENABLED unset during template review.
+The booking website was released in commit 9f85ebb. Keep www.yatra24-7.com on the approved host. Never copy private preview data into the production database. Leave WA_ENABLED unset during template review.
 
-The design, route prices and phone contact work without credentials. Online confirmation requires CF_ACCOUNT_ID, CF_DATABASE_ID, CF_D1_TOKEN and BOOKING_DESK_KEY. Without them, checkout displays the estimate and the booking phone number. A failed write never issues a successful booking ID. The hosted private review desk and its saved token are separate from this deployment.
+The design, route prices and phone contact work without credentials. Online confirmation requires a persistent database and BOOKING_DESK_KEY. Production uses the Turso connection described below. Cloudflare D1 is supported as a separate alternative. Without them, checkout displays the estimate and the booking phone number. A failed write never issues a successful booking ID. The hosted private review desk and its saved token are separate from this deployment.
 
 1. Push the release branch and check the Vercel preview. Configure a separate staging database to test confirmations. Leave the previous production deployment available.
-2. Before accepting live reservations set the four production secrets in Vercel, initialize both D1 tables, verify staff access to /desk, and ensure the desk is monitored. The phone fallback does not need database credentials.
+2. Before accepting live reservations configure production database credentials, verify both tables, set the desk key and ensure staff can monitor /desk. The phone fallback does not need database credentials.
 3. Review the branch diff and preview. Merge into the configured production branch once verified. Check /, /routes, /services, /book, /my-bookings, /contact and /desk on the public domain. During the initial launch, use the booking desk and browser alerts while Meta reviews the template.
 4. If a rollout fails, restore the previous working Vercel deployment. Keep the database and manage reservations that were already accepted. Redeploy after changing server secrets.
 
@@ -49,13 +49,21 @@ My bookings at `/my-bookings` uses a random browser identifier in this Next.js v
 
 A passenger can cancel from the ticket before the scheduled pickup time in India. A second click confirms. Changes after pickup time and payment questions go to support. Quotes for rentals and custom routes still go to WhatsApp at +91 8002697331. The fare shown for other trips is an estimate. Toll, parking and state taxes may apply.
 
+## Production storage with Turso
+
+Connect a dedicated database using the Turso Cloud integration. Select Production only, keep Sensitive on, and leave the prefix empty. Keep TURSO_DATABASE_URL and TURSO_AUTH_TOKEN on the server. Remove any D1 credentials from that environment to avoid connecting the wrong database. Preview builds cannot use the production Turso connection. Use synthetic data for tests.
+
+The production build runs server/prepare-storage.mjs after compiling Next.js. It creates the two tables and their indexes only if missing, checks expected columns and fails the deployment on a database error. Existing records are kept. The build log should say "Verified booking and staff tables." Vercel uses VERCEL_ENV=production and Netlify uses CONTEXT=production. Use npm run build so this check runs.
+
+Before activation, save a unique random secret of at least 32 characters in a password manager. Set it as the sensitive production-only BOOKING_DESK_KEY and redeploy. Only authorized dispatch staff should know this value. Confirm access to /desk and monitor new bookings and cancellations. When rotating the key update the production environment, redeploy and retire access to old deployments. Do not use a GitHub, Meta or database token as the staff key.
+
 ## Deployment on Next.js and Vercel
 
 Use an HTTPS deployment with the Node.js 24 runtime. The website requires an API server. A static export cannot save bookings.
 
 1. Run the development server for local tests with fictitious details. It creates a development SQLite file under `.data` if no Cloudflare credentials are configured. Keep this directory private. The automated tests use in-memory SQLite and simulated messages.
 2. For a Vercel preview, create a dedicated Cloudflare D1 database and run the scripts in `database` once in numerical order, first 0000 for bookings and then 0001 for desk devices. If the bookings table already exists, apply only migration 0001. Use a separate production database. The private, hosted review site already has its own D1 integration.
-3. In Vercel, set server environment variables `CF_ACCOUNT_ID`, `CF_DATABASE_ID` and `CF_D1_TOKEN` with D1 edit access for the correct account. Keep them out of Git and client-side variables. The server returns an unavailable status if storage is missing or fails. For the staging build only, set `NEXT_PUBLIC_PREVIEW=1` to label test rides and `EXPORT_PREVIEW=1` for indexing restrictions.
+3. For the D1 alternative only, set server environment variables `CF_ACCOUNT_ID`, `CF_DATABASE_ID` and `CF_D1_TOKEN` with D1 edit access for the correct account. Keep them out of Git and client-side variables. Keep the D1 and Turso production configurations separate. The server returns an unavailable status if storage is missing or fails. For the staging build only, set `NEXT_PUBLIC_PREVIEW=1` to label test rides and `EXPORT_PREVIEW=1` for indexing restrictions.
 4. Set `BOOKING_DESK_KEY` to a randomly generated secret of at least 32 characters. Visit `/desk` over HTTPS and enter this secret. The key stays in memory until the page is reloaded or closed. The page refreshes every 12 seconds while visible. The private review site instead uses the signed-in owner's identity. Keep access restricted because the desk includes passenger contact details and addresses.
 5. Redeploy after environment changes. Test confirmation, refresh, desk visibility, cancellation, team notification and support links on staging. Check pickup-time rules with operations. Before advertising publicly, set host rate limits for POST requests to `/api/bookings`, plan verification against false requests, set a data retention period, and ensure staff can service confirmed rides. The included per-browser booking limit does not verify phone ownership or replace network abuse controls.
 
