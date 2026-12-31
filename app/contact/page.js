@@ -1,83 +1,91 @@
+import { Phone, MessageCircle } from "lucide-react";
 import LegalPage from "../components/LegalPage";
+import { business as b, dateText, lines } from "../rides.mjs";
 
 export const metadata = {
-  title: "Contact Us | Yatra24-7",
-  description: "Contact Yatra24-7 Customer Support",
+  title: "Contact & company details | Yatra 24-7",
+  description:
+    "Book a cab or contact Yatra 24-7 in Bihar for help with an existing trip.",
 };
 
 export default function ContactPage() {
+  const company = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: b.brand,
+    legalName: b.name,
+    foundingDate: b.incorporated,
+    identifier: { "@type": "PropertyValue", propertyID: "CIN", value: b.cin },
+    address: b.address,
+    taxID: b.gstin,
+    areaServed: "Bihar, India",
+    telephone: lines.map((line) => "+" + line.phone),
+    logo: b.site + "/yatra-logo.webp",
+    email: b.email,
+    url: b.site,
+  };
   return (
-    <LegalPage
-      title="Contact Us"
-      lastUpdated="15 July 2026"
-    >
+    <LegalPage title="Contact us">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(company).replace(/</g, "\\u003c"),
+        }}
+      />
       <p>
-        Thank you for using <strong>Yatra24-7</strong>. If you have any
-        questions, feedback, complaints, or need assistance regarding our
-        taxi booking services, feel free to contact us.
+        For a new booking, a pickup change or a cancellation, contact our team
+        directly. For an existing ride, include the pickup date and route.
       </p>
-
-      <h2>Customer Support</h2>
-
-      <p>
-        <strong>Email:</strong> Kumarshushant844@gmail.com
-      </p>
-
-      <p>
-        <strong>Website:</strong>{" "}
+      <h2>Booking desk</h2>
+      <div className="contact-lines">
+        {lines.map((line) => (
+          <a key={line.phone} href={"tel:+" + line.phone}>
+            <Phone size={18} /> +91 {line.label}
+          </a>
+        ))}
         <a
-          href="https://yatra24-7.com"
-          className="text-blue-600 hover:underline"
+          href={"https://wa.me/" + b.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          https://yatra24-7.com
+          <MessageCircle size={18} /> WhatsApp
         </a>
-      </p>
-
-      <h2>Support Services</h2>
-
-      <ul>
-        <li>Ride booking assistance</li>
-        <li>Booking cancellation support</li>
-        <li>Lost & found requests</li>
-        <li>Account-related queries</li>
-        <li>Privacy & data requests</li>
-        <li>Technical support</li>
-        <li>General feedback and suggestions</li>
-      </ul>
-
-      <h2>Support Hours</h2>
-
-      <p>
-        Our support team aims to respond to all emails within
-        <strong> 24–48 business hours</strong>.
-      </p>
-
-      <h2>Business Information</h2>
-
-      <p>
-        <strong>Brand Name:</strong> Yatra24-7
-      </p>
-
-      <p>
-        <strong>Service:</strong> Taxi Booking & Ride Services
-      </p>
-
-      <p>
-        <strong>Coverage:</strong> Bihar, India (Expanding Soon)
-      </p>
-
-      <div className="mt-8 rounded-2xl border border-blue-200 bg-blue-50 p-6">
-        <h3 className="mb-2 text-xl font-bold text-blue-900">
-          Need Immediate Help?
-        </h3>
-
-        <p className="text-gray-700">
-          For urgent ride-related issues, booking support, or account
-          assistance, please email us at{" "}
-          <strong>Kumarshushant844@gmail.com</strong>. We will do our best
-          to assist you as quickly as possible.
-        </p>
       </div>
+      <h2>Customer support</h2>
+      <p>
+        Email <a href={"mailto:" + b.email}>{b.email}</a> for lost property,
+        feedback, complaints, technical help, account issues or privacy
+        requests. We aim to reply within 24–48 business hours.
+      </p>
+      <h2>Company details</h2>
+      <p>
+        {b.name} operates {b.brand} in Bihar. We connect passengers with drivers
+        for local rides, airport transfers and outstation trips.
+      </p>
+      <dl className="registration">
+        <div>
+          <dt>Registered office</dt>
+          <dd>{b.address}</dd>
+        </div>
+        <div>
+          <dt>Incorporated</dt>
+          <dd>
+            <time dateTime={b.incorporated}>{dateText(b.incorporated)}</time>
+          </dd>
+        </div>
+        <div>
+          <dt>Corporate Identity Number (CIN)</dt>
+          <dd>{b.cin}</dd>
+        </div>
+        <div>
+          <dt>GSTIN</dt>
+          <dd>{b.gstin}</dd>
+        </div>
+      </dl>
+      <p>
+        <a href="/pricing/">Fares and charges</a> ·{" "}
+        <a href="/cancellation/">Cancellations and refunds</a>
+      </p>
     </LegalPage>
   );
 }
