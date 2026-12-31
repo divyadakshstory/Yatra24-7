@@ -1,25 +1,22 @@
 import LegalPage from "../components/LegalPage";
 
 export const metadata = {
-  title: "Terms & Conditions | Yatra24-7",
-  description: "Terms and Conditions for Yatra24-7 Taxi Booking Services",
+  title: "Terms & Conditions | Yatra 24-7",
+  description: "Terms and Conditions for Yatra 24-7 Taxi Booking Services",
 };
 
 export default function TermsAndConditions() {
   return (
-    <LegalPage
-      title="Terms & Conditions"
-      lastUpdated="15 July 2026"
-    >
+    <LegalPage title="Terms & Conditions" lastUpdated="30 December 2026">
       <p>
-        Welcome to <strong>Yatra24-7</strong>. By accessing our website or using
-        our mobile application, you agree to these Terms & Conditions. If you do
-        not agree, please do not use our services.
+        Welcome to <strong>Yatra 24-7</strong>. By accessing our website or
+        using our mobile application, you agree to these Terms & Conditions. If
+        you do not agree, please do not use our services.
       </p>
 
       <h2>1. Our Services</h2>
       <p>
-        Yatra24-7 provides taxi booking services that connect customers with
+        Yatra 24-7 provides taxi booking services that connect customers with
         drivers for local, outstation, airport and scheduled rides.
       </p>
 
@@ -33,13 +30,21 @@ export default function TermsAndConditions() {
 
       <h2>3. Booking & Cancellation</h2>
       <p>
-        Bookings are subject to driver availability. Customers may cancel rides
-        according to the cancellation policy displayed in the application.
+        A website booking is confirmed when an ID is issued. Driver assignment
+        is separate and subject to availability. For rentals and custom quotes,
+        wait for our team to confirm the price and vehicle. See{" "}
+        <a href="/cancellation/">cancellations and refunds</a> for help with a
+        website booking. Customers may cancel rides according to the
+        cancellation policy displayed in the application.
       </p>
 
       <h2>4. Fare & Payments</h2>
       <ul>
-        <li>Estimated fares are shown before booking.</li>
+        <li>
+          One-way and round-trip prices are estimates. Confirm your final fare
+          with the booking team. Local rental quotes are available on WhatsApp.
+          Review <a href="/pricing/">fares and charges</a> before confirming.
+        </li>
         <li>Toll, parking and state taxes may be charged separately.</li>
         <li>Payment can be made using the available payment methods.</li>
       </ul>
@@ -60,7 +65,7 @@ export default function TermsAndConditions() {
 
       <h2>7. Limitation of Liability</h2>
       <p>
-        Yatra24-7 is not responsible for delays caused by traffic, weather,
+        Yatra 24-7 is not responsible for delays caused by traffic, weather,
         road closures, accidents or other events beyond our reasonable control.
       </p>
 
